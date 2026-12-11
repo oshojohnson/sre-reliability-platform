@@ -1,0 +1,37 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.32", ranksep="0.52", fontname="DejaVu Sans", labelloc=t, label="Self-Healing SRE & Observability Platform", fontsize=20];
+node [shape=box, style="rounded,filled", fillcolor="#eff6ff", color="#44729e", fontcolor="#172b45", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.10"];
+edge [color="#64748b", fontcolor="#475569", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+load [label="k6 / controlled fault injection"];
+app [label="Instrumented microservices"];
+otel [label="OpenTelemetry Collector"];
+metrics [label="Prometheus
+SLIs / burn-rate rules"];
+logs [label="Loki
+Logs"];
+traces [label="Tempo
+Traces"];
+graf [label="Grafana
+SLO dashboards"];
+alert [label="Alertmanager"];
+human [label="Operator
+Runbooks / incident response"];
+auto [label="Restricted remediation
+Audit + cooldown"];
+scale [label="HPA / KEDA"];
+subgraph cluster_telemetry { label="Private observability services"; style="rounded,dashed"; color="#94a3b8"; fontname="DejaVu Sans"; fontsize=11; otel; metrics; logs; traces; graf; alert; }
+load -> app [label="test traffic"];
+app -> otel [label="telemetry"];
+otel -> metrics [label="metrics"];
+otel -> logs [label="logs"];
+otel -> traces [label="traces"];
+metrics -> graf [label="query"];
+logs -> graf [label="query"];
+traces -> graf [label="query"];
+metrics -> alert [label="rules"];
+alert -> human [label="notify"];
+alert -> auto [label="allowlisted actions"];
+auto -> app [label="bounded remediation"];
+metrics -> scale [label="scaling signals"];
+scale -> app [label="replicas"];
+}
